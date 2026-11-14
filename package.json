@@ -1,0 +1,17 @@
+{
+  "name": "kudasai-hostings",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kudasai Hostings — vibe-coded bot hosting with approvals over web, Telegram and Discord.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "express": "^4.21.2",
+    "multer": "^2.0.1"
+  }
+}

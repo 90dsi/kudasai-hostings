@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kudasai Hostings — ship your bot, we handle the vibes</title>
+  <meta name="description" content="Send us your Telegram or Discord bot. Upload the files, get approved, and we install the dependencies and keep it running. Approve from the web panel or Telegram." />
+  <meta property="og:title" content="Kudasai Hostings" />
+  <meta property="og:description" content="Bot hosting with taste. Submit, get approved, auto-deploy." />
+  <meta name="theme-color" content="#07080f" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='.55' stop-color='%2345d0ff'/%3E%3Cstop offset='1' stop-color='%2331e1c0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='17' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%2307080f' font-family='sans-serif' font-weight='bold'%3EK%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="blob c"></div>
+
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark" data-icon="sparkles"></span>Kudasai <span>Hostings</span></a>
+      <div class="nav-links">
+        <a href="#how">how it works</a>
+        <a href="#submit">submit</a>
+        <a href="#rails">approvals</a>
+        <a href="#faq">faq</a>
+      </div>
+      <div class="nav-actions" id="navAuth"></div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">bot hosting, but make it cute</div>
+          <h1>ship your bot.<span class="grad">we handle<br />the vibes.</span></h1>
+          <p class="lede">
+            Upload your Telegram or Discord bot — files, <span class="mono">requirements.txt</span>, secrets.
+            We review it, install everything, and keep it running. You just vibe.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#submit">submit a bot <span data-icon="arrow-right"></span></a>
+            <a class="btn btn-ghost" href="#how">how it works</a>
+          </div>
+          <div class="hero-meta">
+            <div class="hm"><b id="statRunning">—</b><small>bots running</small></div>
+            <div class="hm"><b id="statApproved">—</b><small>approved</small></div>
+            <div class="hm"><b id="statUsers">—</b><small>hosts</small></div>
+            <div class="hm"><b class="grad">24/7</b><small>vibe uptime</small></div>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+              <span>kudasai deploy --live</span>
+            </div>
+            <div class="terminal-body" id="deployLog" aria-hidden="true"></div>
+          </div>
+          <div class="float-card">
+            <div class="fc-title"><span class="fc-ico" data-icon="check-circle"></span>Request approved</div>
+            <div class="fc-row"><span class="fc-ico" data-icon="telegram"></span> Telegram button<span class="fc-check" data-icon="check"></span></div>
+            <div class="fc-row"><span class="fc-ico" data-icon="discord"></span> Discord webhook<span class="fc-check" data-icon="check"></span></div>
+            <div class="fc-row"><span class="fc-ico" data-icon="globe"></span> Web panel<span class="fc-check off">locked</span></div>
+            <div class="fc-row fc-installing"><span class="fc-ico" data-icon="rocket"></span> installing deps…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>telegram bots</span><span>discord bots</span><span>auto pip install</span><span>live console</span><span>start · stop · restart</span><span>one-accept approval lock</span><span>vibe coded</span>
+        <span>telegram bots</span><span>discord bots</span><span>auto pip install</span><span>live console</span><span>start · stop · restart</span><span>one-accept approval lock</span><span>vibe coded</span>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stats-strip">
+        <div class="stat"><b class="glow" id="stripSubmissions">—</b><small>requests received</small></div>
+        <div class="stat"><b id="stripRunning">—</b><small>currently hosted</small></div>
+        <div class="stat"><b id="stripUptime">—</b><small>panel uptime</small></div>
+        <div class="stat"><b id="stripRails">—</b><small>notification rails live</small></div>
+      </div>
+    </div>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">the whole pipeline</div>
+          <h2>three steps. zero yaml.</h2>
+          <p>No docker lectures, no kubernetes fanfiction. Drop the files, wait for a human yes, and watch the console do its thing.</p>
+        </div>
+        <div class="steps">
+          <div class="card step">
+            <div class="num">STEP 01</div>
+            <div class="step-ico" data-icon="box"></div>
+            <h3>submit your bot</h3>
+            <p>Zip the folder (or drop individual files), paste secrets, pick Telegram / Discord / other. Tell us what it does in one line.</p>
+          </div>
+          <div class="card step">
+            <div class="num">STEP 02</div>
+            <div class="step-ico" data-icon="check-circle"></div>
+            <h3>get approved</h3>
+            <p>Your request pings the admin on Telegram and mirrors to Discord. Approve on the web or in Telegram — the first accept wins and the rest lock instantly.</p>
+          </div>
+          <div class="card step">
+            <div class="num">STEP 03</div>
+            <div class="step-ico" data-icon="rocket"></div>
+            <h3>it just runs</h3>
+            <p>We build a virtualenv, install requirements.txt, launch your entry file and stream logs to your dashboard. Start / stop / restart anytime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rails">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">two ways to say yes</div>
+          <h2>approve from the web or your DMs.</h2>
+          <p>The web panel and the Telegram bot write through the same approval gate, so double-accepts are impossible. Discord mirrors every request and result into your channel.</p>
+        </div>
+        <div class="rails">
+          <div class="card rail">
+            <div class="rail-head"><div class="rail-ico" data-icon="globe"></div><div><h3>Web admin panel</h3><small>the full control room</small></div></div>
+            <ul>
+              <li>review files & requirements before approving</li>
+              <li>approve, reject, redeploy, edit entry point</li>
+              <li>live logs, runtime stats, users, activity</li>
+            </ul>
+          </div>
+          <div class="card rail">
+            <div class="rail-head"><div class="rail-ico" data-icon="telegram"></div><div><h3>Telegram bot</h3><small>approve from your DMs</small></div></div>
+            <ul>
+              <li>inline approve / reject buttons</li>
+              <li>/pending, /status, /logs, /stats & more</li>
+              <li>start / stop / restart hosted bots</li>
+            </ul>
+          </div>
+          <div class="card rail">
+            <div class="rail-head"><div class="rail-ico" data-icon="discord"></div><div><h3>Discord webhook</h3><small>notifications, zero setup</small></div></div>
+            <ul>
+              <li>new requests and deploy results in your channel</li>
+              <li>every embed links straight to the admin panel</li>
+              <li>no bot token or slash commands required</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="submit">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">your turn</div>
+          <h2>send the bot. <span class="grad">we'll take it from here.</span></h2>
+          <p>Sign in so you can track your request. After approval you'll get a dashboard with a live console and controls.</p>
+        </div>
+
+        <div class="submit-wrap">
+          <aside class="submit-aside">
+            <h3>what we need</h3>
+            <p>Keep it simple: a working entry file at the root of the zip, plus a requirements.txt if you have imports to install.</p>
+            <ul class="checklist">
+              <li>a .zip of your bot files (or individual files)</li>
+              <li>requirements.txt — or let us use the one inside the zip</li>
+              <li>.env secrets: tokens, owner IDs, API keys</li>
+              <li>bot type + a one-line description</li>
+              <li>patience while a human says yes</li>
+            </ul>
+            <div class="aside-note">
+              <span class="ni" data-icon="alert"></span>
+              <span>Never upload your bot's token into a public place. Secrets go into the <span class="mono">.env</span> field — they're stored locally and injected at start.</span>
+            </div>
+          </aside>
+
+          <div id="submitArea">
+            <div class="card auth-gate hidden" id="authGate">
+              <div class="eyebrow">one small step</div>
+              <h3 style="font-size:26px;margin:14px 0 6px;">sign in to submit</h3>
+              <p class="muted" style="font-size:13px;margin-bottom:20px;">New here? Make an account in ten seconds. No email verification, no nonsense.</p>
+              <div class="auth-tabs">
+                <button type="button" data-auth-tab="login" class="active">log in</button>
+                <button type="button" data-auth-tab="register">create account</button>
+              </div>
+
+              <form id="loginForm" class="flex-col" style="gap:14px;">
+                <div class="field"><label for="loginId">username or email</label><input id="loginId" name="identifier" autocomplete="username" required /></div>
+                <div class="field"><label for="loginPass">password</label><input id="loginPass" name="password" type="password" autocomplete="current-password" required /></div>
+                <div class="tiny" id="loginError" style="color:var(--red);min-height:16px;"></div>
+                <button class="btn btn-primary" type="submit" id="loginBtn">log in <span data-icon="arrow-right"></span></button>
+              </form>
+
+              <form id="registerForm" class="flex-col hidden" style="gap:14px;">
+                <div class="field"><label for="regUser">username</label><input id="regUser" name="username" autocomplete="username" placeholder="vibe_master" required /></div>
+                <div class="field"><label for="regEmail">email</label><input id="regEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+                <div class="field"><label for="regPass">password</label><input id="regPass" name="password" type="password" autocomplete="new-password" placeholder="min 8 characters" required /></div>
+                <div class="tiny" id="registerError" style="color:var(--red);min-height:16px;"></div>
+                <button class="btn btn-primary" type="submit" id="registerBtn">create account <span data-icon="arrow-right"></span></button>
+              </form>
+            </div>
+
+            <form id="submitForm" class="card form-card hidden" enctype="multipart/form-data" novalidate>
+              <div class="submit-signedin tiny dim hidden" id="signedInNote" style="margin-bottom:14px;"></div>
+
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="botName">bot name</label>
+                  <input id="botName" name="name" maxlength="60" placeholder="sakura-chan" required />
+                </div>
+                <div class="field full">
+                  <label>what kind of bot is this?</label>
+                  <div class="type-grid">
+                    <label class="type-option">
+                      <input type="radio" name="type" value="telegram" checked />
+                      <div class="type-box"><span class="icon" data-icon="telegram"></span><div><b>Telegram</b><small>aiogram / ptb</small></div></div>
+                    </label>
+                    <label class="type-option">
+                      <input type="radio" name="type" value="discord" />
+                      <div class="type-box"><span class="icon" data-icon="discord"></span><div><b>Discord</b><small>discord.py / js</small></div></div>
+                    </label>
+                    <label class="type-option">
+                      <input type="radio" name="type" value="other" />
+                      <div class="type-box"><span class="icon" data-icon="puzzle"></span><div><b>Other</b><small>tell us below</small></div></div>
+                    </label>
+                  </div>
+                </div>
+                <div class="field full">
+                  <label for="botDesc">what does it do?</label>
+                  <textarea id="botDesc" name="description" rows="3" maxlength="2000" placeholder="A cute utility bot that reminds me to drink water and translates cursed memes."></textarea>
+                </div>
+                <div class="field full">
+                  <label for="botContact">contact <span class="dim">(optional)</span></label>
+                  <input id="botContact" name="contact" maxlength="200" placeholder="@you on Telegram or Discord — so we can reach you" />
+                </div>
+              </div>
+
+              <div class="form-section-title">files &amp; dependencies</div>
+
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload bot files">
+                <div class="dz-icon" data-icon="upload"></div>
+                <b>drop your bot zip here</b>
+                <p>or click to browse · .zip strongly recommended · 80 MB total max</p>
+                <div class="dz-files" id="dzFiles"></div>
+              </div>
+              <input type="file" id="fileInput" multiple accept=".zip,.py,.js,.ts,.json,.txt,.toml,.cfg,.ini,.yaml,.yml,.env,.md,.sql,.db,.sqlite,.pem,.key" />
+              <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" />
+
+              <div class="form-grid mt-2">
+                <div class="field">
+                  <label for="reqText">requirements.txt</label>
+                  <textarea id="reqText" name="requirementsText" class="code" rows="6" placeholder="python-telegram-bot==21.6&#10;aiosqlite&#10;python-dotenv"></textarea>
+                  <span class="hint">Optional — we'll use the one inside your zip if this is empty.</span>
+                </div>
+                <div class="field">
+                  <label for="envText">.env / secrets</label>
+                  <textarea id="envText" name="envText" class="code" rows="6" placeholder="BOT_TOKEN=123:abc&#10;OWNER_ID=123456789"></textarea>
+                  <span class="hint">Stored privately. Injected into the process on start.</span>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <span class="tiny dim" id="submitError" style="color:var(--red)"></span>
+                <span class="spacer"></span>
+                <button class="btn btn-primary" type="submit" id="submitBtn">send request <span data-icon="arrow-right"></span></button>
+              </div>
+            </form>
+
+            <div id="submitSuccess" class="card success-panel hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">questions, answered</div>
+          <h2>the faq corner</h2>
+        </div>
+        <div class="faq">
+          <details class="faq-item" open>
+            <summary>What actually happens when my bot is approved?</summary>
+            <div class="faq-body">We create an isolated Python virtualenv for your bot, install every line of your requirements.txt, then launch your entry file (main.py / bot.py / index.js) with your .env injected. The console streams straight to your dashboard, and you can start, stop, restart or redeploy whenever.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How do the Telegram / Discord approvals work?</summary>
+            <div class="faq-body">Every new request sends an Approve / Reject message to your Telegram DMs and a notification embed to your Discord webhook. The web panel and Telegram call one atomic approval gate: the first accept flips the status, and any other attempt is told it's already handled. No double deploys, ever.</div>
+          </details>
+          <details class="faq-item">
+            <summary>What files should be in the zip?</summary>
+            <div class="faq-body">The entry file must be at the root: main.py, bot.py, app.py, index.js, bot.js or similar. Include requirements.txt (or paste it in the form), any local modules, assets, and a .env if your bot needs one. If everything is inside one top-level folder, we flatten it automatically.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Do you host Node bots too?</summary>
+            <div class="faq-body">Yes. If we spot a package.json, we run npm install --omit=dev and start with Node. Everything else uses Python 3 + venv. The runtime is auto-detected but an admin can override it.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I edit secrets after submitting?</summary>
+            <div class="faq-body">Once approved, your dashboard has an Environment tab. Paste updated KEY=VALUE pairs, save, and restart the bot from the panel. Changes are written to the bot's .env and injected into the next process.</div>
+          </details>
+          <details class="faq-item">
+            <summary>What if my bot crashes?</summary>
+            <div class="faq-body">The supervisor catches the exit, logs it, and (by default) restarts up to 5 times with a short backoff. If it keeps dying, the dashboard shows "crashed" with the console tail so you can fix the code and redeploy.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="/"><span class="brand-mark" data-icon="sparkles"></span>Kudasai <span>Hostings</span></a>
+      <p>vibecoded with too much caffeine · <span id="year"></span></p>
+      <div class="footer-links">
+        <a href="/dashboard.html">dashboard</a>
+        <a href="/admin.html" id="footerAdmin" class="hidden">admin</a>
+        <a href="#submit">submit</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>
