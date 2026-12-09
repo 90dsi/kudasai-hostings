@@ -423,6 +423,9 @@ async function openBotModal(id) {
 
   const reqLines = (b.requirementsText || '').trim();
   const running = b.runtime?.state === 'running';
+  const scan = b.scan || null;
+  const scanFindings = scan?.findings || [];
+  const scanBlocked = !!scan?.blocked;
   const fileRows = (b.files || []).map((f) => `
     <div class="file-row" style="cursor:default">
       <span class="fi">${icon(f.dir ? 'folder' : 'file')}</span>
@@ -458,6 +461,20 @@ async function openBotModal(id) {
     ${b.description ? `<p class="muted" style="font-size:13px;line-height:1.65">${escapeHtml(b.description)}</p>` : ''}
     ${b.rejectionReason ? `<div class="notice bad mt-2">${escapeHtml(b.rejectionReason)}</div>` : ''}
     ${b.runtime?.message ? `<div class="notice mt-2" style="font-size:11.5px"><span class="ni">${icon('settings')}</span><div>${escapeHtml(b.runtime.message)}</div></div>` : ''}
+
+    <div class="mt-2">
+      <div class="row between mb-1">
+        <div class="mono-label">safety scan</div>
+        <span class="pill ${scanBlocked ? 'rejected' : scanFindings.length ? 'pending' : 'approved'}">
+          ${scanBlocked ? 'blocked' : scanFindings.length ? `${scanFindings.length} warning(s)` : 'clean'}
+        </span>
+      </div>
+      ${scanFindings.length ? scanFindings.map((f) => `
+        <div class="notice ${f.severity === 'block' ? 'bad' : ''}" style="font-size:11.5px;margin-top:6px">
+          <span class="ni">${icon('alert')}</span>
+          <div><b>${escapeHtml(f.title)}</b> · ${escapeHtml(f.file)}${f.line ? `:${f.line}` : ''}<br>${escapeHtml(f.why)}</div>
+        </div>`).join('') : `<div class="notice" style="font-size:11.5px"><span class="ni">${icon('check')}</span><div>No credential checkers, miners, spam, scanners or tunnels found.</div></div>`}
+    </div>
 
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:16px">
       ${b.status === 'approved' ? `
@@ -499,6 +516,11 @@ async function openBotModal(id) {
           <select id="mRuntime"><option value="python" ${b.runtimeType === 'python' ? 'selected' : ''}>python</option><option value="node" ${b.runtimeType === 'node' ? 'selected' : ''}>node</option></select>
         </div>
         <div class="field full"><label>admin note</label><textarea id="mNote" rows="2" maxlength="2000">${escapeHtml(b.adminNote || '')}</textarea></div>
+        <div class="field full">
+          <label>extra allowed hosts (this bot)</label>
+          <textarea id="mEgress" rows="2" placeholder="api.example.com">${escapeHtml((b.egressAllow || []).join('\n'))}</textarea>
+          <span class="hint">one hostname per line. The egress guard only lets this bot reach known platforms plus these hosts.</span>
+        </div>
       </div>
       <div class="form-actions"><span class="spacer"></span><button class="btn btn-sm" id="mSave">save tweaks</button></div>
     </div>`;
@@ -548,6 +570,7 @@ async function openBotModal(id) {
           entry: qs('#mEntry', modal.root).value.trim(),
           runtimeType: qs('#mRuntime', modal.root).value,
           adminNote: qs('#mNote', modal.root).value,
+          egressAllow: qs('#mEgress', modal.root).value,
         },
       });
       toast('saved — reinstall to apply runtime changes', 'good');
@@ -869,6 +892,19 @@ async function renderIntegrations(el) {
             <label>install timeout (minutes)</label>
             <input type="text" name="installTimeoutMin" value="${Number(s.runtime.installTimeoutMin) || 15}" />
           </div>
+          <div class="field">
+            <label>egress guard port</label>
+            <input type="text" name="egressPort" value="${Number(s.runtime.egressPort) || 8791}" />
+            <span class="hint">local proxy on 127.0.0.1 — not reachable from the internet</span>
+          </div>
+          <div class="field full">
+            <label>extra allowed hosts (all bots)</label>
+            <textarea name="egressAllow" rows="2" placeholder="api.example.com&#10;weather.service.dev">${escapeHtml((s.runtime.egressAllow || []).join('\n'))}</textarea>
+            <span class="hint">blocked by default: unknown hosts, private IPs, LAN/localhost, SMTP and database ports, connection floods.</span>
+          </div>
+          <div class="field full">
+            <label class="switch"><input type="checkbox" name="egressGuard" ${s.runtime.egressGuard !== false ? 'checked' : ''} /> egress guard — allow-list outbound traffic for Python bots</label>
+          </div>
           <div class="field full">
             <label class="switch"><input type="checkbox" name="autoRestart" ${s.runtime.autoRestart ? 'checked' : ''} /> auto-restart crashed bots (with 5s backoff)</label>
           </div>
@@ -956,6 +992,9 @@ async function renderIntegrations(el) {
             maxRestarts: Number(fd.get('maxRestarts')) || 0,
             installTimeoutMin: Number(fd.get('installTimeoutMin')) || 15,
             autoRestart: fd.get('autoRestart') === 'on',
+            egressGuard: fd.get('egressGuard') === 'on',
+            egressPort: Number(fd.get('egressPort')) || 8791,
+            egressAllow: String(fd.get('egressAllow') || ''),
           },
         },
       });

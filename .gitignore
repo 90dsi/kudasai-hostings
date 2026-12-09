@@ -3,8 +3,8 @@ storage/
 .env
 .env.*
 !.env.example
-test-bot/.env
-test-bot/*.zip
+# local test bot (its README/.env contain a real token)
+test-bot/
 *.zip
 
 # Python

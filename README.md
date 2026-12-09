@@ -13,6 +13,7 @@ server/
   approvals.js     THE approval gate (single source of truth)
   bus.js           internal event bus
   routes/          auth, bots, admin, public endpoints
+  security/        upload scanner + egress guard (allow-list, rate limits)
   integrations/    telegram.js (long polling), discord.js (webhook notifier)
 storage/           db.json, uploaded bot files, logs, venvs (git-ignored)
 ```
@@ -94,6 +95,19 @@ The web panel and Telegram both call `approveBot` / `rejectBot` in `server/appro
 - Windows, Linux or macOS
 
 If Python isn't on `PATH`, set the exact executable path in Admin → Integrations → Runtime.
+
+## Abuse protection (so the host account survives)
+
+A public "run my code" service gets terminated when one user uploads a credential checker or a miner. Four layers stop that:
+
+1. **Static scan on upload** (`server/security/scan.js`) — rejects Microsoft credential checkers, payment scrapers, inbox/code harvesters, combo lists, carders, miners, spam, port scanners, proxies/tunnels and Discord self-bots. Also blocks `discord.py-self` in `requirements.txt`. Findings are stored on the bot and shown in the admin modal.
+2. **Human approval** — nothing installs or runs before an admin approves it.
+3. **Egress guard** (`server/security/egress.js`) — a forward proxy on `127.0.0.1:8791` that every Python bot is pointed at through `HTTP(S)_PROXY`. It denies private/LAN/loopback destinations, SMTP and database ports, hosts outside the allow-list, and connection floods. Denials are written to the bot console. Python's `requests`, `httpx` and `python-telegram-bot` honour the env vars automatically; Node bots are covered by the scan + review instead.
+4. **Limits** — 5 live bots per account, 5 submissions per 30 minutes, 40 MB uploads, 3,000 files per zip.
+
+Default egress allow-list: Telegram, Discord, PyPI, npm, GitHub, OpenAI/Anthropic/Gemini. Add per-bot hosts in the bot modal, or globally in Admin → Integrations → Runtime. The policy users see is at `/terms.html`.
+
+> Free-tier note: on hosts without root, the guard is the strongest control available. If a bot is a Node script, its outbound traffic is not proxied — read those submissions carefully.
 
 ## Security notes
 

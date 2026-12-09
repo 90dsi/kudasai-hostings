@@ -5,8 +5,10 @@ import app from './app.js';
 import * as runner from './runner.js';
 import { telegram, startTelegramIfEnabled } from './integrations/telegram.js';
 import { discord, startDiscordIfEnabled } from './integrations/discord.js';
+import { startEgress, stopEgress } from './security/egress.js';
+import { addEvent } from './db.js';
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
 db.data.meta.bootedAt = Date.now();
@@ -39,6 +41,23 @@ server.listen(PORT, HOST, () => {
 
   startTelegramIfEnabled();
   startDiscordIfEnabled();
+
+  startEgress({
+    denyHandler: ({ botId, host, port, reason }) => {
+      const bot = db.data.bots.find((b) => b.id === botId);
+      if (bot) {
+        runner.pushLog(bot.id, `[egress] blocked ${host}:${port} — ${reason}`, { stderr: true });
+        bot.runtime.message = `Egress blocked ${host} (${reason})`;
+        bot.runtime.updatedAt = Date.now();
+        saveNow();
+      }
+      addEvent({
+        type: 'security',
+        botId: botId || null,
+        message: `egress blocked ${host}:${port} — ${reason}`,
+      });
+    },
+  });
 });
 
 server.on('error', (err) => {
@@ -63,6 +82,7 @@ async function shutdown(signal) {
   console.log(`\n[${signal}] shutting down…`);
   try { telegram.stop(); } catch { /* ignore */ }
   try { discord.stop(); } catch { /* ignore */ }
+  try { stopEgress(); } catch { /* ignore */ }
   try { await runner.shutdown(); } catch { /* ignore */ }
   try { saveNow(); } catch { /* ignore */ }
   server.close(() => process.exit(0));

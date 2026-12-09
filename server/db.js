@@ -26,7 +26,7 @@ const DEFAULTS = {
       webhookUrl: '',
       notifyNew: true,
     },
-    runtime: { pythonPath: '', autoRestart: true, maxRestarts: 5, installTimeoutMin: 15 },
+    runtime: { pythonPath: '', autoRestart: true, maxRestarts: 5, installTimeoutMin: 15, egressGuard: true, egressPort: 8791, egressAllow: [] },
   },
 };
 

@@ -8,6 +8,7 @@ import { requireUser, requireCsrf } from '../auth.js';
 import { bus } from '../bus.js';
 import * as runner from '../runner.js';
 import { serializeBot, walkFiles, safeJoin, uid, formatBytes, envKeys } from '../util.js';
+import { scanFiles, scanSummary } from '../security/scan.js';
 
 const router = Router();
 
@@ -68,6 +69,23 @@ function cleanTmp(files = []) {
   }
 }
 
+/* Submission throttle: stops one account from flooding the review queue. */
+const submissionLog = new Map(); // userId -> number[]
+const SUBMISSION_WINDOW_MS = 30 * 60_000;
+const MAX_SUBMISSIONS_PER_WINDOW = 5;
+const MAX_LIVE_BOTS_PER_USER = 5;
+
+function submissionThrottle(userId) {
+  const now = Date.now();
+  const times = (submissionLog.get(userId) || []).filter((t) => now - t < SUBMISSION_WINDOW_MS);
+  if (times.length >= MAX_SUBMISSIONS_PER_WINDOW) {
+    return `Too many submissions. Try again in ${Math.ceil((SUBMISSION_WINDOW_MS - (now - times[0])) / 60000)} min.`;
+  }
+  times.push(now);
+  submissionLog.set(userId, times);
+  return null;
+}
+
 function runtimeFor(files) {
   const paths = files.filter((f) => !f.dir).map((f) => f.path);
   const hasPython = paths.some((p) => p.endsWith('.py'));
@@ -102,6 +120,13 @@ router.post('/', requireUser, upload.array('files', 150), async (req, res) => {
     if (requirementsText.length > 200_000) return res.status(400).json({ ok: false, error: 'requirements.txt is too large.' });
     if (envText.length > 30_000) return res.status(400).json({ ok: false, error: 'Environment text is too large.' });
     if (!uploaded.length) return res.status(400).json({ ok: false, error: 'Upload your bot files (zip is easiest).' });
+
+    const liveBots = db.data.bots.filter((b) => b.ownerId === req.user.id && ['pending', 'approved'].includes(b.status)).length;
+    if (liveBots >= MAX_LIVE_BOTS_PER_USER) {
+      return res.status(429).json({ ok: false, error: `You already have ${MAX_LIVE_BOTS_PER_USER} pending or approved bots. Delete one before submitting again.` });
+    }
+    const throttled = submissionThrottle(req.user.id);
+    if (throttled) return res.status(429).json({ ok: false, error: throttled });
 
     const totalBytes = uploaded.reduce((a, f) => a + f.size, 0);
     if (totalBytes > 80 * 1024 * 1024) return res.status(400).json({ ok: false, error: 'Upload is larger than 80 MB.' });
@@ -147,6 +172,21 @@ router.post('/', requireUser, upload.array('files', 150), async (req, res) => {
     let reqOnDisk = '';
     try { reqOnDisk = fs.readFileSync(reqPath, 'utf8').slice(0, 200_000); } catch { /* ignore */ }
     bot.requirementsText = requirementsText.trim() ? requirementsText : reqOnDisk;
+
+    // Static safety scan — block credential checkers, miners, spam, scanners, proxies.
+    const scan = scanFiles(filesDir, { requirements: bot.requirementsText });
+    bot.scan = scan;
+    if (scan.blocked) {
+      addEvent({
+        type: 'security',
+        actor: req.user.username,
+        message: `blocked upload "${name}": ${scanSummary(scan)}`,
+      });
+      throw new Error(
+        `Submission blocked by the safety scan: ${scanSummary(scan)}. `
+        + 'Credential checkers, carding tools, miners, spam and scanners cannot be hosted here.',
+      );
+    }
 
     // .env handling
     const envPath = path.join(filesDir, '.env');

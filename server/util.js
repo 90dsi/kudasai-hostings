@@ -157,5 +157,8 @@ export function serializeBot(bot, { includeEnv = false } = {}) {
     rejectionReason: bot.rejectionReason || '',
     adminNote: bot.adminNote || '',
     autoRestart: !!bot.autoRestart,
+    scan: bot.scan || null,
+    egressAllow: bot.egressAllow || [],
+    egressGuard: bot.egressGuard !== false,
   };
 }

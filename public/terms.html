@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acceptable use — Kudasai Hostings</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="container" style="max-width:760px;padding:64px 0">
+    <div class="card card-pad">
+      <div class="eyebrow" style="margin-bottom:14px">acceptable use</div>
+      <h1 class="grad" style="font-size:34px">What you can and cannot host</h1>
+      <p class="muted" style="font-size:13.5px;line-height:1.75">
+        Every submission is reviewed by a human and scanned automatically before anything runs.
+        Bots that do any of the following are rejected and the account is removed.
+      </p>
+
+      <h2 style="font-size:16px;margin:22px 0 8px">Not allowed</h2>
+      <ul class="muted" style="font-size:13px;line-height:1.9;padding-left:20px">
+        <li><b>Credential checkers</b> — logging into accounts with lists of email/password pairs (Microsoft, Roblox, Netflix, Steam, any platform).</li>
+        <li><b>Carding / BIN / CVV checking</b>, or anything that reads stored payment data.</li>
+        <li><b>Combo lists</b> or any file of stolen credentials.</li>
+        <li><b>Spam</b> — mass DMs, mass email, invite scraping, raid tools.</li>
+        <li><b>Scanners / floods</b> — port scans, DDoS, brute force, credential stuffing.</li>
+        <li><b>Miners</b> — crypto mining, pool connections, CPU-hogging hashing.</li>
+        <li><b>Proxies, VPNs, tunnels</b> — ngrok, cloudflared, SOCKS/HTTP proxies.</li>
+        <li><b>Self-bots</b> — automating a personal Discord/Telegram account instead of a bot account.</li>
+        <li><b>Malware</b>, phishing pages, stolen content, or anything illegal where you live.</li>
+      </ul>
+
+      <h2 style="font-size:16px;margin:22px 0 8px">How enforcement works</h2>
+      <ul class="muted" style="font-size:13px;line-height:1.9;padding-left:20px">
+        <li>Uploads are statically scanned; blocked categories are rejected before review.</li>
+        <li>Approved bots run behind a local egress allow-list: unknown hosts, private addresses, LAN/localhost, SMTP and database ports are denied, and connection floods are cut off.</li>
+        <li>Denied connections are logged and visible to the admin in the bot console.</li>
+        <li>Accounts get 5 live bots and 5 submissions per 30 minutes. Limits exist to keep the host alive, not to annoy you.</li>
+      </ul>
+
+      <h2 style="font-size:16px;margin:22px 0 8px">Your responsibility</h2>
+      <p class="muted" style="font-size:13px;line-height:1.75">
+        You must own or have permission to use every account, token and file you upload.
+        Secrets are stored on the server and injected into the process; do not upload credentials you
+        are not allowed to use. The operator may stop or delete any bot at any time.
+      </p>
+
+      <div class="row" style="gap:8px;margin-top:28px">
+        <a class="btn btn-primary btn-sm" href="/#submit">submit a bot</a>
+        <a class="btn btn-sm btn-ghost" href="/">back home</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

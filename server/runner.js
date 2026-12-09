@@ -4,6 +4,7 @@ import path from 'node:path';
 import { db, save, getBot, botDir, botFilesDir, botLogFile, botVenvDir, addEvent } from './db.js';
 import { bus } from './bus.js';
 import { formatBytes, isWin, sleep } from './util.js';
+import { proxyEnv } from './security/egress.js';
 
 const children = new Map(); // botId -> { child, intentional, restarts, startedAt, timer }
 const restartTimers = new Map();
@@ -338,6 +339,7 @@ async function startInternal(bot, actor, { isRestart = false } = {}) {
     env: {
       ...process.env,
       ...buildEnv(bot),
+      ...proxyEnv(bot.id),
       PYTHONUNBUFFERED: '1',
       PYTHONIOENCODING: 'utf-8',
       HOSTED_BY: 'kudasai-hostings',

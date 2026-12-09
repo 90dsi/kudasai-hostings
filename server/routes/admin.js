@@ -8,6 +8,7 @@ import * as runner from '../runner.js';
 import { telegram } from '../integrations/telegram.js';
 import { discord } from '../integrations/discord.js';
 import { serializeBot, formatDuration, formatBytes, walkFiles, safeJoin } from '../util.js';
+import { startEgress, egressStatus } from '../security/egress.js';
 
 const router = Router();
 
@@ -149,6 +150,14 @@ router.patch('/bots/:id', (req, res) => {
   }
   if (body.adminNote != null) bot.adminNote = String(body.adminNote).slice(0, 2000);
   if (body.autoRestart != null) bot.autoRestart = !!body.autoRestart;
+  if (body.egressGuard != null) bot.egressGuard = !!body.egressGuard;
+  if (body.egressAllow != null) {
+    const list = Array.isArray(body.egressAllow) ? body.egressAllow : String(body.egressAllow).split(/[\s,;]+/);
+    bot.egressAllow = list
+      .map((v) => String(v).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
+      .filter((v) => /^[a-z0-9.*-]+(\.[a-z0-9.*-]+)+$/.test(v))
+      .slice(0, 50);
+  }
   if (body.name != null && String(body.name).trim().length >= 2) bot.name = String(body.name).trim().slice(0, 60);
   if (body.description != null) bot.description = String(body.description).slice(0, 2000);
 
@@ -180,6 +189,7 @@ router.get('/settings', (req, res) => {
       discord: { ...s.discord, botToken: undefined, webhookUrl: undefined },
     },
     integrations: integrationsPayload(),
+    egress: egressStatus(),
   });
 });
 
@@ -232,6 +242,18 @@ router.put('/settings', async (req, res) => {
     if (r.autoRestart != null) s.runtime.autoRestart = !!r.autoRestart;
     if (r.maxRestarts != null) s.runtime.maxRestarts = Math.max(0, Math.min(50, Number(r.maxRestarts) || 0));
     if (r.installTimeoutMin != null) s.runtime.installTimeoutMin = Math.max(2, Math.min(120, Number(r.installTimeoutMin) || 15));
+    if (r.egressGuard != null) s.runtime.egressGuard = !!r.egressGuard;
+    if (r.egressPort != null) {
+      const p = Number(r.egressPort);
+      s.runtime.egressPort = Number.isFinite(p) && p > 1024 && p < 65536 ? Math.floor(p) : 8791;
+    }
+    if (r.egressAllow != null) {
+      const list = Array.isArray(r.egressAllow) ? r.egressAllow : String(r.egressAllow).split(/[\s,;]+/);
+      s.runtime.egressAllow = list
+        .map((v) => String(v).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
+        .filter((v) => /^[a-z0-9.*-]+(\.[a-z0-9.*-]+)+$/.test(v))
+        .slice(0, 100);
+    }
   }
 
   save();
@@ -241,8 +263,9 @@ router.put('/settings', async (req, res) => {
   telegram.start().catch(() => {});
   discord.start().catch(() => {});
   runner.resolvePython(true).catch(() => {});
+  startEgress();
 
-  res.json({ ok: true, integrations: integrationsPayload() });
+  res.json({ ok: true, integrations: integrationsPayload(), egress: egressStatus() });
 });
 
 router.post('/integrations/test', async (req, res) => {
